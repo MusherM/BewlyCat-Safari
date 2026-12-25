@@ -3,6 +3,7 @@
 // import fs from 'fs-extra'
 import { defineConfig } from 'tsup'
 
+import { readSafariInjectSource } from './scripts/safariInject'
 import { thirdPartyLicensesEsbuildPlugin } from './scripts/thirdPartyLicenses'
 import { buildCommit, isDev, isFirefox, isSafari } from './scripts/utils'
 
@@ -34,6 +35,8 @@ export default defineConfig(() => ({
     '__BUILD_COMMIT__': JSON.stringify(buildCommit),
     'process.env.NODE_ENV': JSON.stringify(isDev ? 'development' : 'production'),
     'process.env.FIREFOX': isFirefox ? 'true' : 'false',
+    '__SAFARI__': JSON.stringify(isSafari),
+    '__SAFARI_INJECT_SOURCE__': JSON.stringify(readSafariInjectSource()),
     'process.env.SAFARI': isSafari ? 'true' : 'false',
   },
   platform: 'browser',

@@ -888,10 +888,17 @@ const horizontalCoverRatio = computed(() => {
   return normalizeVideoCardCoverRatio(value, fallback)
 })
 
+const cardColumns = computed(() => getCurrentColumnCount(props.gridLayout, gridContainerWidth.value || 1200))
+
 // 合并 shadow、grid 列数和横向卡片宽度分配变量。
 const gridContainerStyle = computed(() => ({
   ...shadowStyleVars.value,
   ...gridCssVars.value,
+  // Safari 在容器查询切换列数时可能仍显示按旧列数计算的占位行。
+  // 宽度就绪后让实际列数与虚拟列表在同一次 Vue 更新中切换。
+  ...(__SAFARI__ && props.gridLayout === 'adaptive' && gridContainerWidth.value > 0
+    ? { gridTemplateColumns: `repeat(${cardColumns.value}, 1fr)` }
+    : {}),
   '--video-card-cover-flex': horizontalCoverRatio.value,
   '--video-card-info-flex': 100 - horizontalCoverRatio.value,
 }))
@@ -1121,7 +1128,6 @@ const cardWindowRoot = computed(() => {
 // Homepage tabs always restore through the card window; other lists keep the
 // small-list fast path.
 const recycleCards = computed(() => !!tabState?.enabled || props.items.length > 80)
-const cardColumns = computed(() => getCurrentColumnCount(props.gridLayout, gridContainerWidth.value || 1200))
 const cardGap = computed(() => isHorizontal.value ? 16 : 20)
 const estimatedCardHeight = computed(() => {
   const width = gridContainerWidth.value || 1200

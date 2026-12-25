@@ -2,7 +2,6 @@ import UnoCSS from 'unocss/vite'
 import { defineConfig } from 'vite'
 
 import packageJson from './package.json'
-import { embedSafariInjectSource } from './scripts/safariInject'
 import { thirdPartyLicensesVitePlugin } from './scripts/thirdPartyLicenses'
 import { embedBundledStyles, watchLocaleFiles } from './scripts/uiBundlePlugins'
 import { isDev, isFirefox, isSafari, r } from './scripts/utils'
@@ -15,7 +14,6 @@ export default defineConfig({
     UnoCSS(),
     ...sharedConfig.plugins!,
     embedBundledStyles(),
-    embedSafariInjectSource(),
     watchLocaleFiles(),
     thirdPartyLicensesVitePlugin('content'),
   ],
@@ -30,7 +28,7 @@ export default defineConfig({
     lib: {
       entry: r('src/contentScripts/index.ts'),
       name: packageJson.name,
-      formats: ['iife'],
+      formats: [isSafari ? 'es' : 'iife'],
     },
     rollupOptions: {
       // Disable Rollup cache in dev mode to ensure locale file changes are picked up
@@ -38,7 +36,8 @@ export default defineConfig({
       output: {
         entryFileNames: 'index.global.js',
         assetFileNames: 'style.css',
-        extend: true,
+        // Safari 从扩展 URL 导入单个模块，避免额外暴露按路由拆分的文件。
+        ...isSafari ? { inlineDynamicImports: true } : { extend: true },
       },
     },
   },

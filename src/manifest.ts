@@ -56,13 +56,22 @@ export async function getManifest() {
     content_scripts: [
       {
         matches: [...CONTENT_SCRIPT_MATCHES],
-        exclude_matches: [...CONTENT_SCRIPT_EXCLUDE_MATCHES],
-        js: ['./dist/contentScripts/pageLoading.js', './dist/contentScripts/index.global.js'],
-        css: ['./dist/contentScripts/style.css'],
+        exclude_matches: [
+          ...CONTENT_SCRIPT_EXCLUDE_MATCHES,
+          // 主站会反复创建不可见的 correspond 框架。这里没有扩展界面，也无需加载主包。
+          ...(isSafari ? ['*://www.bilibili.com/correspond/*'] : []),
+        ],
+        // Safari 可能在同一文档多次注入匹配项。只注册轻量入口，由它按文档加载主模块和样式。
+        ...isSafari
+          ? { js: ['./dist/contentScripts/pageLoading.js'] }
+          : {
+              js: ['./dist/contentScripts/pageLoading.js', './dist/contentScripts/index.global.js'],
+              css: ['./dist/contentScripts/style.css'],
+            },
         run_at: 'document_start',
         all_frames: true,
       },
-      // Safari 不支持 `world: 'MAIN'`，inject 脚本改由 content script 注入（见 contentScripts/index.ts）
+      // Safari 的页面脚本由 pageLoading.ts 在 document_start 同步注入。
       ...(isSafari
         ? []
         : [{
@@ -81,7 +90,7 @@ export async function getManifest() {
           'dist/contentScripts/listenVideoControl.js',
           'dist/contentScripts/hlsPlayer.js',
           'dist/contentScripts/flvPlayer.js',
-          ...(isSafari ? ['dist/contentScripts/inject.global.js'] : []),
+          ...(isSafari ? ['dist/contentScripts/index.global.js'] : []),
         ],
         matches: [...CONTENT_SCRIPT_MATCHES],
       },

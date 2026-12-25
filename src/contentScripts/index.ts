@@ -18,7 +18,7 @@ import { isBilibiliWwwUrl } from '~/utils/bilibiliDesktopNavigation'
 import { isInBilibiliLiveContext } from '~/utils/bilibiliLive'
 import { stripBilibiliLocaleUrl } from '~/utils/bilibiliLocale'
 import { cleanupBilibiliScripts } from '~/utils/bilibiliScriptCleanup'
-import { captureOriginalBilibiliTopBar, ensureOriginalBilibiliTopBarAppended, resetBilibiliTopBarInlineStyles, shouldShowOriginalBilibiliTopBar } from '~/utils/bilibiliTopBar'
+import { captureOriginalBilibiliTopBar, detachOriginalBilibiliTopBar, ensureOriginalBilibiliTopBarAppended, resetBilibiliTopBarInlineStyles, shouldShowOriginalBilibiliTopBar } from '~/utils/bilibiliTopBar'
 import { findLeafActiveElement } from '~/utils/element'
 import { initFavoriteDialogEnhancement } from '~/utils/favoriteDialog'
 import { SELECTION_FALLBACK_CLASS, supportsHighlightInheritance } from '~/utils/highlightInheritance'
@@ -92,9 +92,12 @@ const contentScriptRuntimeUrl = browser.runtime.getURL('')
 
 if (shouldInitializeContentScript) {
   contentScriptGlobal.__BEWLYCAT_CONTENT_SCRIPT_INITIALIZED__ = true
+  // Safari 的清单不注册整份 CSS。页面和 Shadow DOM 共用构建时嵌入的文本。
+  if (__SAFARI__)
+    injectCSS(bundledShadowStyleText).setAttribute('data-bewly-document-styles', '')
   setupApiFailureDiagnostics()
   // 先于 B 站脚本注册快捷键监听，覆盖其默认快捷键时才能先拦截事件。
-  installShortcutListener()
+  installShortcutListener(contentScriptGlobal.__BEWLYCAT_PAGE_LOADING__)
   browser.runtime.onMessage.addListener((message: unknown) => {
     if (typeof message === 'object' && message !== null && 'type' in message && message.type === CONTENT_SCRIPT_PING) {
       const expected = 'expectedIdentity' in message ? message.expectedIdentity : undefined
@@ -119,28 +122,6 @@ if (shouldInitializeContentScript) {
 
 const isFirefox: boolean = /Firefox/i.test(navigator.userAgent)
 const isElectronEnv = isElectron()
-
-// Safari 不支持 manifest 中 content_scripts 的 `world: 'MAIN'`。构建时 inject 源码已嵌入本脚本
-// （见 scripts/safariInject.ts），此处在 document_start 同步插入内联 <script>，保证先于 B 站脚本执行。
-// eslint-disable-next-line node/prefer-global/process
-if (process.env.SAFARI && shouldInitializeContentScript) {
-  const injectPageScript = (source: string) => {
-    const script = document.createElement('script')
-    script.textContent = source
-    ;(document.head || document.documentElement).appendChild(script)
-    script.remove()
-  }
-  const embeddedSource = (globalThis as { __BEWLYCAT_SAFARI_INJECT_SOURCE__?: string }).__BEWLYCAT_SAFARI_INJECT_SOURCE__
-  if (typeof embeddedSource === 'string') {
-    injectPageScript(embeddedSource)
-  }
-  else {
-    fetch(browser.runtime.getURL('dist/contentScripts/inject.global.js'))
-      .then(response => response.text())
-      .then(injectPageScript)
-      .catch(error => console.error('[BewlyCat] Failed to load inject script for Safari:', error))
-  }
-}
 
 // 多语言页面（如 /ja/history）按去掉语言段后的路径匹配支持页面
 const currentUrl = stripBilibiliLocaleUrl(document.URL)
@@ -1566,6 +1547,15 @@ else if (shouldInitializeContentScript) {
   function initializePage() {
     void onDOMLoaded().catch((error) => {
       contentScriptGlobal.__BEWLYCAT_PAGE_LOADING__?.dispose()
+      // 挂载失败时同时撤销原站隐藏规则与顶栏接管。后续播放器初始化失败不影响已挂载的界面。
+      if (__SAFARI__ && !isInIframe() && isHomePage()) {
+        const host = document.querySelector<BewlyHostElement>('#bewly')
+        if (!host?.__bewlyCatDisposeApp__) {
+          host?.remove()
+          document.documentElement.classList.remove('bewly-custom-homepage', 'remove-top-bar', 'remove-custom-navbar')
+          detachOriginalBilibiliTopBar(document)
+        }
+      }
       console.error('[BewlyCat] 页面初始化失败:', error)
     })
   }
@@ -1640,6 +1630,10 @@ else if (shouldInitializeContentScript) {
     const app = createApp(App)
     setupApp(app)
     app.mount(root)
+    if (__SAFARI__ && useViewportLayout && !root.querySelector('#bewly-wrapper')) {
+      app.unmount()
+      throw new Error('BewlyCat 首页挂载失败')
+    }
 
     let appDisposed = false
     container.__bewlyCatDisposeApp__ = () => {

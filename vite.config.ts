@@ -49,6 +49,7 @@ export const sharedConfig: UserConfig = {
       '__BUILD_COMMIT__': JSON.stringify(buildCommit),
       'process.env.NODE_ENV': JSON.stringify(isDev ? 'development' : 'production'),
       'process.env.FIREFOX': JSON.stringify(isFirefox),
+      '__SAFARI__': JSON.stringify(isSafari),
       'process.env.SAFARI': JSON.stringify(isSafari),
       '__VUE_OPTIONS_API__': JSON.stringify(true),
       '__VUE_PROD_DEVTOOLS__': JSON.stringify(false),

@@ -78,6 +78,7 @@ export function useCardWindow(options: {
   let restoring = !!options.snapshot
   let generation = 0
   let frame: number | undefined
+  let measureNextFrame = false
   let sweepTimer: ReturnType<typeof setTimeout> | undefined
   let resizeObserver: ResizeObserver | undefined
   let viewportObserver: ResizeObserver | undefined
@@ -316,6 +317,10 @@ export function useCardWindow(options: {
       return
     frame = requestAnimationFrame(() => {
       frame = undefined
+      if (__SAFARI__ && measureNextFrame) {
+        measureNextFrame = false
+        measureMounted(false)
+      }
       updateRanges()
     })
   }
@@ -412,7 +417,7 @@ export function useCardWindow(options: {
     updateRanges()
   }
 
-  function measureMounted() {
+  function measureMounted(refreshRanges = true) {
     if (!active || measuredColumns !== options.columns.value)
       return
     const heights = new Map<number, number>()
@@ -450,7 +455,7 @@ export function useCardWindow(options: {
     let changed = false
     for (const [row, height] of heights)
       changed = metrics.set(row, height + options.gap.value) || changed
-    if (changed)
+    if (changed && refreshRanges)
       updateRanges()
   }
 
@@ -480,6 +485,7 @@ export function useCardWindow(options: {
     if (frame !== undefined)
       cancelAnimationFrame(frame)
     frame = undefined
+    measureNextFrame = false
     clearTimeout(sweepTimer)
     sweepTimer = undefined
     cancelBookmark()
@@ -510,8 +516,16 @@ export function useCardWindow(options: {
     document.addEventListener('visibilitychange', handleDocumentVisibilityChange)
     if (typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver((entries) => {
-        if (entries.some(entry => elementKeys.has(entry.target)))
+        if (!entries.some(entry => elementKeys.has(entry.target)))
+          return
+        if (__SAFARI__) {
+          // 将连续的尺寸通知和滚动合并到同一帧，避免在观察器回调内再次改变占位行高度。
+          measureNextFrame = true
+          scheduleUpdate()
+        }
+        else {
           measureMounted()
+        }
       })
       slots.forEach(element => resizeObserver?.observe(element))
       viewportObserver = new ResizeObserver(scheduleUpdate)

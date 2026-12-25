@@ -1,3 +1,5 @@
+declare const __SAFARI__: boolean
+declare const __SAFARI_INJECT_SOURCE__: string
 declare const __DEV__: boolean
 declare const __BUILD_COMMIT__: string
 

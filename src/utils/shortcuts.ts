@@ -1,4 +1,5 @@
 import { toggleListenVideo } from '~/contentScripts/listenVideoFeature'
+import type { PageLoadingGuard } from '~/contentScripts/pageLoading'
 import { settings } from '~/logic'
 import type { BaseShortcutSetting } from '~/logic/storage'
 import { applyBewlyWidescreen, exitBewlyWidescreen, isBewlyWidescreenActive, isBewlyWidescreenEngaged } from '~/utils/bewlyWidescreen'
@@ -228,10 +229,18 @@ let shortcutListenerInstalled = false
  * 需在 document_start 时尽早调用：同一阶段的监听器按注册顺序执行，先于 B 站注册才能拦截其默认快捷键；
  * 之后也不再移除重装，避免排到 B 站的监听器之后。
  */
-export function installShortcutListener() {
+export function installShortcutListener(guard?: PageLoadingGuard) {
   if (shortcutListenerInstalled)
     return
   shortcutListenerInstalled = true
+  if (__SAFARI__ && guard) {
+    guard.shortcuts = {
+      keydown: handleShortcutKeydown,
+      keypress: handleShortcutKeypress,
+      keyup: handleShortcutKeyup,
+    }
+    return
+  }
   window.addEventListener('keydown', handleShortcutKeydown, true)
   window.addEventListener('keypress', handleShortcutKeypress, true)
   window.addEventListener('keyup', handleShortcutKeyup, true)
