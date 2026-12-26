@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n'
 
-import { getAuthorJumpUrl } from '~/components/VideoCard/utils'
+import { getAuthorJumpUrl, handleCardSubLinkClick } from '~/components/VideoCard/utils'
 
 import type { Author } from '../../types'
 
@@ -28,7 +28,7 @@ const authorName = computed(() => {
     :href="getAuthorJumpUrl(Array.isArray(author) ? author[0] : author)"
     :title="authorName"
     target="_blank"
-    @click.stop=""
+    @click="handleCardSubLinkClick"
   >
     {{ authorName }}
   </a>

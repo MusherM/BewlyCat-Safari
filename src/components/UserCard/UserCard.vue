@@ -10,6 +10,7 @@ import { useUserRelationStore } from '~/stores/userRelationStore'
 import api from '~/utils/api'
 import { LV0_ICON, LV1_ICON, LV2_ICON, LV3_ICON, LV4_ICON, LV5_ICON, LV6_ICON } from '~/utils/lvIcons'
 import { getCSRF } from '~/utils/main'
+import { openLinkToNewTab } from '~/utils/tabs'
 
 interface UserCardProps {
   mid: number
@@ -97,7 +98,7 @@ function formatNumber(num: number | undefined) {
 }
 
 function openUserSpace() {
-  window.open(`https://space.bilibili.com/${props.mid}`, '_blank')
+  openLinkToNewTab(`https://space.bilibili.com/${props.mid}`)
 }
 
 async function handleFollowClick(e: Event) {

@@ -12,7 +12,7 @@ import { useTopBarStore } from '~/stores/topBarStore'
 import { localizeBilibiliUrl } from '~/utils/bilibiliLocale'
 import { calcCurrentTime } from '~/utils/dataFormatter'
 import { isActualHomepage, isHomePage, isInIframe, removeHttpFromUrl } from '~/utils/main'
-import { openLinkInBackground } from '~/utils/tabs'
+import { openLinkInBackground, openLinkToNewTab } from '~/utils/tabs'
 import { getWatchLaterAuthor } from '~/utils/watchLater'
 
 import PopCoverIconButton from './PopCoverIconButton.vue'
@@ -89,7 +89,7 @@ function openVideoPage(url: string) {
   if (settings.value.topBarLinkOpenMode === 'currentTabIfNotHomepage') {
     // Keep the behavior consistent with ALink's target logic.
     if (isInIframe() || isHomePage()) {
-      window.open(url, '_blank')
+      openLinkToNewTab(url)
     }
     else {
       window.open(url, '_top')
@@ -101,7 +101,7 @@ function openVideoPage(url: string) {
     settings.value.topBarLinkOpenMode === 'newTab'
     || (settings.value.topBarLinkOpenMode === 'currentTabIfHomepage' && !isActualHomepage())
   ) {
-    window.open(url, '_blank')
+    openLinkToNewTab(url)
     return
   }
 

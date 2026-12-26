@@ -26,7 +26,8 @@ import {
   mergeFavoriteSeasonPage,
   resolveFavoriteSeasonPlayAllUrl,
 } from '~/utils/favoriteSeason'
-import { getCSRF, getUserID, openLinkToNewTab, removeHttpFromUrl } from '~/utils/main'
+import { getCSRF, getUserID, removeHttpFromUrl } from '~/utils/main'
+import { openLinkToNewTab } from '~/utils/tabs'
 
 const { t } = useI18n()
 const toast = useToast()

@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watchEffect } from 'vue'
 
 import { useBewlyApp } from '~/composables/useAppProvider'
+import { openLinkToNewTab } from '~/utils/tabs'
 
 interface Episode {
   id: string
@@ -66,7 +67,7 @@ function closeDropdown() {
 
 function handleEpisodeClick(url?: string) {
   if (url) {
-    window.open(url, '_blank', 'noopener')
+    openLinkToNewTab(url, 'noopener')
   }
   closeDropdown()
 }

@@ -1,7 +1,7 @@
 import { IFRAME_SEARCH_NAVIGATION } from '~/constants/globalEvents'
 import { settings } from '~/logic'
 import { isActualHomepage, isHomePage, isInIframe } from '~/utils/main'
-import { openLinkInBackground } from '~/utils/tabs'
+import { openLinkInBackground, openLinkToNewTab } from '~/utils/tabs'
 
 const NATIVE_SEARCH_CATEGORY_BY_PATH: Record<string, string> = {
   article: 'article',
@@ -98,7 +98,7 @@ export function navigateToPluginSearchResults(keyword: string): boolean {
 /**
  * 按「搜索栏链接打开行为」打开搜索结果：
  * 链接经 buildKeywordSearchUrl 构建（开启插件搜索页时指向插件搜索结果页），
- * 后台模式走后台标签页，其余按 target 映射用 window.open 打开。
+ * 后台模式走后台标签页，前台新标签复用站内导航，当前页保持原有打开方式。
  */
 export function openSearchResults(keyword: string): void {
   const searchUrl = buildKeywordSearchUrl(keyword)
@@ -117,7 +117,10 @@ export function openSearchResults(keyword: string): void {
   else if (mode === 'currentTab')
     target = '_self'
 
-  window.open(searchUrl, target)
+  if (target === '_blank')
+    openLinkToNewTab(searchUrl)
+  else
+    window.open(searchUrl, target)
 }
 
 /**

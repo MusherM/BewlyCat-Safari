@@ -7,7 +7,7 @@ import { calcTimeSince, numFormatter } from '~/utils/dataFormatter'
 import VideoWatchedTag from '../../VideoWatchedTag.vue'
 import { vMetaOverflow } from '../directives/metaOverflow'
 import type { Video } from '../types'
-import { getTagSearchUrl, hasAuthorAvatar } from '../utils'
+import { getTagSearchUrl, handleCardSubLinkClick, hasAuthorAvatar } from '../utils'
 import VideoCardAuthorAvatar from '../VideoCardAuthor/components/VideoCardAuthorAvatar.vue'
 import VideoCardAuthorName from '../VideoCardAuthor/components/VideoCardAuthorName.vue'
 
@@ -397,7 +397,7 @@ const content = computed(() => {
             :title="videoTag.text"
             :href="videoTag.searchable ? getTagSearchUrl(videoTag.text) : undefined"
             :target="videoTag.searchable ? '_blank' : undefined"
-            @click="videoTag.searchable ? $event.stopPropagation() : undefined"
+            @click="videoTag.searchable ? handleCardSubLinkClick($event) : undefined"
           >
             {{ videoTag.text }}
           </component>
@@ -492,7 +492,7 @@ const content = computed(() => {
                 :title="videoTag.text"
                 :href="videoTag.searchable ? getTagSearchUrl(videoTag.text) : undefined"
                 :target="videoTag.searchable ? '_blank' : undefined"
-                @click="videoTag.searchable ? $event.stopPropagation() : undefined"
+                @click="videoTag.searchable ? handleCardSubLinkClick($event) : undefined"
               >
                 {{ videoTag.text }}
               </component>
@@ -546,7 +546,7 @@ const content = computed(() => {
               :title="videoTag.text"
               :href="videoTag.searchable ? getTagSearchUrl(videoTag.text) : undefined"
               :target="videoTag.searchable ? '_blank' : undefined"
-              @click="videoTag.searchable ? $event.stopPropagation() : undefined"
+              @click="videoTag.searchable ? handleCardSubLinkClick($event) : undefined"
             >
               {{ videoTag.text }}
             </component>
@@ -647,7 +647,7 @@ const content = computed(() => {
                 :title="videoTag.text"
                 :href="videoTag.searchable ? getTagSearchUrl(videoTag.text) : undefined"
                 :target="videoTag.searchable ? '_blank' : undefined"
-                @click="videoTag.searchable ? $event.stopPropagation() : undefined"
+                @click="videoTag.searchable ? handleCardSubLinkClick($event) : undefined"
               >
                 {{ videoTag.text }}
               </component>

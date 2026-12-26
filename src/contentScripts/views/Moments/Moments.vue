@@ -46,7 +46,7 @@ import {
 } from '~/utils/momentsLastSeen'
 import { resolveVideoDialogPlayerModeOverride } from '~/utils/player'
 import { loadFlvjs, loadHls } from '~/utils/streamPlayers'
-import { openLinkInBackground } from '~/utils/tabs'
+import { openLinkInBackground, openLinkToNewTab } from '~/utils/tabs'
 import {
   DIALOG_SAFE_HEIGHT,
   DIALOG_SAFE_WIDTH,
@@ -933,7 +933,7 @@ function openMomentExternally(moment: DisplayMoment, openMode: Exclude<ResolvedM
   else if (openMode === 'currentTab')
     window.open(url, '_top')
   else
-    window.open(url, '_blank', 'noopener,noreferrer')
+    openLinkToNewTab(url, 'noopener,noreferrer')
 }
 
 function syncDetailExternalUrl() {
@@ -956,7 +956,7 @@ function openDetailFrameInNewTab() {
   if (!url)
     return
 
-  window.open(url, '_blank', 'noopener,noreferrer')
+  openLinkToNewTab(url, 'noopener,noreferrer')
   closeMomentDetail()
 }
 
@@ -2735,7 +2735,7 @@ function openClassifiedLink(url: string, kind: MomentLinkKind, video?: DisplayFo
   else if (mode === 'currentTab')
     window.open(url, '_top')
   else
-    window.open(url, '_blank', 'noopener,noreferrer')
+    openLinkToNewTab(url, 'noopener,noreferrer')
 }
 
 function handleOpenLink(payload: { url: string, kind: MomentLinkKind, video?: DisplayForwardVideo }) {

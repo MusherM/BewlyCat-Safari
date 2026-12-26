@@ -10,6 +10,7 @@ import { revokeAccessKey } from '~/utils/authProvider'
 import { numFormatter } from '~/utils/dataFormatter'
 import { LV0_ICON, LV1_ICON, LV2_ICON, LV3_ICON, LV4_ICON, LV5_ICON, LV6_ICON, LV6_LIGHTNING_ICON } from '~/utils/lvIcons'
 import { getCSRF, getUserID, isActualHomepage, isHomePage } from '~/utils/main'
+import { openLinkToNewTab } from '~/utils/tabs'
 
 import type { UserInfo, UserStat } from '../../types'
 
@@ -171,20 +172,14 @@ function getLvIcon(level: number, isSigma: boolean = false): string {
 }
 
 function handleClickChannel() {
-  if (settings.value.topBarLinkOpenMode === 'newTab') {
-    window.open(`https://space.bilibili.com/${mid.value}`, '_blank')
-  }
-  else if (settings.value.topBarLinkOpenMode === 'currentTabIfNotHomepage') {
-    if (isHomePage())
-      window.open(`https://space.bilibili.com/${mid.value}`, '_blank')
-    else
-      window.open(`https://space.bilibili.com/${mid.value}`, '_self')
-  }
-  else if (settings.value.topBarLinkOpenMode === 'currentTabIfHomepage') {
-    window.open(`https://space.bilibili.com/${mid.value}`, isActualHomepage() ? '_self' : '_blank')
+  const url = `https://space.bilibili.com/${mid.value}`
+  const mode = settings.value.topBarLinkOpenMode
+  if (mode === 'newTab' || (mode === 'currentTabIfNotHomepage' && isHomePage())
+    || (mode === 'currentTabIfHomepage' && !isActualHomepage())) {
+    openLinkToNewTab(url)
   }
   else {
-    window.open(`https://space.bilibili.com/${mid.value}`, '_self')
+    window.open(url, '_self')
   }
 }
 </script>

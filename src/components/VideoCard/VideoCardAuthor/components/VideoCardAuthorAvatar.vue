@@ -2,7 +2,7 @@
 import { removeHttpFromUrl } from '~/utils/main'
 
 import type { Author } from '../../types'
-import { getAuthorJumpUrl } from '../../utils'
+import { getAuthorJumpUrl, handleCardSubLinkClick } from '../../utils'
 
 const props = withDefaults(defineProps<{
   author: Author | Author[]
@@ -78,7 +78,7 @@ const isKetang = computed(() => {
         height: displayedAvatars.length > 1 ? `28px` : '34px',
       }"
       :class="{ live: isLive }"
-      @click.stop=""
+      @click="handleCardSubLinkClick"
     >
       <!-- Avatar -->
       <Picture

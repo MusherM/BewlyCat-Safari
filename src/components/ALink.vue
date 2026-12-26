@@ -2,7 +2,7 @@
 import { useBewlyApp } from '~/composables/useAppProvider'
 import { settings } from '~/logic'
 import { isActualHomepage, isHomePage, isInIframe } from '~/utils/main'
-import { openLinkInBackground } from '~/utils/tabs'
+import { handleSafariTabClick, openLinkInBackground } from '~/utils/tabs'
 
 const props = defineProps<{
   href?: string
@@ -122,7 +122,11 @@ function handleClick(event: MouseEvent) {
   if (openMode.value === 'background' && props.href) {
     event.preventDefault()
     openLinkInBackground(processedHref.value)
+    return
   }
+
+  if (__SAFARI__ && props.stopPropagation)
+    handleSafariTabClick(event)
 }
 </script>
 

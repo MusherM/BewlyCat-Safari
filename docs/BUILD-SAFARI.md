@@ -59,6 +59,7 @@ xcrun safari-web-extension-converter ./extension-safari \
 ### ✅ 已适配
 - **页面脚本** → 先执行 `build:inject`，再由 `build:bg` 将 `inject.global.js` 嵌入轻量入口 `pageLoading.js`。入口在 `document_start` 同步注入页面钩子并预先注册快捷键监听器。
 - **内容脚本和样式** → Safari 可能在一个文档内重复注入清单中的脚本和样式。清单只注册 `pageLoading.js`。它按文档去重，通过 `browser.runtime.getURL` 导入 `web_accessible_resources` 中的单文件 ES 模块 `index.global.js`。模块为页面和插件的 Shadow DOM 分别挂载一次内嵌样式。
+- **站内新标签** → Safari 可能让首页和从中打开的视频共用网页进程。普通站内新标签由扩展后台通过 `browser.tabs.create` 创建，便于 WebKit 在关闭视频后独立回收该进程。进程复用和回收时机由 WebKit 决定。带修饰键的链接、下载、外站和指定 `rel="opener"` 的链接沿用浏览器行为。
 - **首页加载** → 启动时只临时隐藏原站内容，保留页面布局和插件可见性。主模块加载失败或启动等待超过 1.5 秒时移除临时样式，首页挂载失败时恢复原站内容和顶栏。
 - **`scripting` 权限** → Safari 构建不申请，也不依赖 `scripting.executeScript`
 - **后台请求 Cookie** → 按目标接口地址读取 Cookie 并随请求附带（Safari 无容器）

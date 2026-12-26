@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import Dialog from '~/components/Dialog.vue'
 import { DRAWER_VIDEO_ENTER_PAGE_FULL, DRAWER_VIDEO_EXIT_PAGE_FULL, VIDEO_DIALOG_IFRAME_NAME } from '~/constants/globalEvents'
+import { openLinkToNewTab } from '~/utils/tabs'
 import {
   DIALOG_SAFE_HEIGHT,
   disposeDialogIframe,
@@ -133,7 +134,7 @@ function openInNewTab() {
   if (!url)
     return
 
-  window.open(url, '_blank', 'noopener,noreferrer')
+  openLinkToNewTab(url, 'noopener,noreferrer')
   close()
 }
 

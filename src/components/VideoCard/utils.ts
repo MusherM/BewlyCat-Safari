@@ -1,7 +1,15 @@
 import { stripBilibiliLocalePathname } from '~/utils/bilibiliLocale'
 import { buildKeywordSearchUrl } from '~/utils/searchNavigation'
+import { handleSafariTabClick } from '~/utils/tabs'
 
 import type { Author, Video } from './types'
+
+// 作者和标签链接不触发外层卡片，也不会冒泡到 window 的链接处理器。
+export function handleCardSubLinkClick(event: MouseEvent) {
+  event.stopPropagation()
+  if (__SAFARI__)
+    handleSafariTabClick(event)
+}
 
 export function getAuthorJumpUrl(author?: Author) {
   if (!author)

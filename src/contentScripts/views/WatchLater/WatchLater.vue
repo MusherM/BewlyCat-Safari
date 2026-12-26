@@ -21,8 +21,8 @@ import api from '~/utils/api'
 import { localizeBilibiliUrl } from '~/utils/bilibiliLocale'
 import { calcCurrentTime } from '~/utils/dataFormatter'
 import { computeFloatingMenuPosition } from '~/utils/floatingMenu'
-import { getCSRF, getUserID, openLinkToNewTab, removeHttpFromUrl } from '~/utils/main'
-import { openLinkInBackground } from '~/utils/tabs'
+import { getCSRF, getUserID, removeHttpFromUrl } from '~/utils/main'
+import { openLinkInBackground, openLinkToNewTab } from '~/utils/tabs'
 import { getWatchLaterAuthor } from '~/utils/watchLater'
 
 const { t } = useI18n()

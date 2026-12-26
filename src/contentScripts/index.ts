@@ -9,6 +9,7 @@ import { BEWLY_IFRAME_DRAWER_HOST_CLASS, BEWLY_MOUNTED, IFRAME_DARK_MODE_CHANGE,
 import type { DefaultVideoPlayerMode } from '~/logic'
 import { localSettings, localSettingsReady, settings, settingsReady } from '~/logic'
 import { setupApp } from '~/logic/common-setup'
+import { isPlainLinkClick, resolveSafariTabUrl } from '~/safari/tabNavigation'
 import { useTopBarStore } from '~/stores/topBarStore'
 import RESET_BEWLY_CSS from '~/styles/reset.css?raw'
 import api from '~/utils/api'
@@ -36,7 +37,7 @@ import { markContentScriptHealthy } from '~/utils/refreshPrompt'
 import { getPluginSearchResultsUrl, navigateToPluginSearchResultsInPlace, openSearchResults, shouldUsePluginSearchResultsPage } from '~/utils/searchNavigation'
 import { installShortcutListener, setupShortcutHandlers } from '~/utils/shortcuts'
 import { SVG_ICONS } from '~/utils/svgIcons'
-import { openLinkInBackground } from '~/utils/tabs'
+import { handleSafariTabClick, openLinkInBackground, openLinkToNewTab } from '~/utils/tabs'
 import { initVerticalVideoZoom, resetVerticalVideoZoom } from '~/utils/verticalVideoZoom'
 import { loadCurrentVideoPageInfo } from '~/utils/videoPageInfo'
 import { recordVideoVisitFromUrl } from '~/utils/videoVisitHistory'
@@ -93,8 +94,12 @@ const contentScriptRuntimeUrl = browser.runtime.getURL('')
 if (shouldInitializeContentScript) {
   contentScriptGlobal.__BEWLYCAT_CONTENT_SCRIPT_INITIALIZED__ = true
   // Safari 的清单不注册整份 CSS。页面和 Shadow DOM 共用构建时嵌入的文本。
-  if (__SAFARI__)
+  if (__SAFARI__) {
     injectCSS(bundledShadowStyleText).setAttribute('data-bewly-document-styles', '')
+    // 在冒泡末尾读取最终 target，让卡片的弹窗、抽屉、当前页和后台设置优先处理。
+    if (resolveSafariTabUrl(location.href))
+      window.addEventListener('click', handleSafariTabClick)
+  }
   setupApiFailureDiagnostics()
   // 先于 B 站脚本注册快捷键监听，覆盖其默认快捷键时才能先拦截事件。
   installShortcutListener(contentScriptGlobal.__BEWLYCAT_PAGE_LOADING__)
@@ -1357,6 +1362,9 @@ else if (shouldInitializeContentScript) {
   // 添加搜索页 bili-video-card 链接点击事件处理
   function setupBiliVideoCardLinkClickHandler() {
     document.addEventListener('click', (event) => {
+      if (__SAFARI__ && !isPlainLinkClick(event))
+        return
+
       // 打开方式属于 Bewly 页面的设置，关闭后设置项已隐藏，交还给原生搜索页处理。
       if (settings.value.useOriginalBilibiliHomepage)
         return
@@ -1377,7 +1385,7 @@ else if (shouldInitializeContentScript) {
         }
         else {
         // 默认新标签页打开
-          window.open(href, '_blank')
+          openLinkToNewTab(href)
         }
       }
     }, true)

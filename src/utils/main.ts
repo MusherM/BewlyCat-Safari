@@ -57,10 +57,6 @@ export function removeHttpFromUrl(url: string): string {
   return url.replace(/^https?:/, '')
 }
 
-export function openLinkToNewTab(url: string, features: string = '') {
-  window.open(url, '_blank', features)
-}
-
 export function isElectron(): boolean {
   if (typeof navigator === 'undefined')
     return false

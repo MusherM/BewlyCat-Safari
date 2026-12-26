@@ -8,6 +8,7 @@ import { settings } from '~/logic'
 import { releaseIframeMedia } from '~/utils/iframe'
 import { isHomePage, isInIframe } from '~/utils/main'
 import { lockPageScroll, unlockPageScroll } from '~/utils/pageScrollLock'
+import { openLinkToNewTab } from '~/utils/tabs'
 
 // TODO: support shortcuts like `Ctrl+Alt+T` to open in new tab, `Esc` to close
 
@@ -372,7 +373,9 @@ async function releaseIframeResources() {
 
 function handleOpenInNewTab() {
   if (iframeRef.value) {
-    window.open(iframeRef.value.contentWindow?.location.href.replace(/\/$/, ''), '_blank')
+    // 跨域抽屉无法读取 contentWindow.location，使用打开抽屉时保存的链接。
+    const url = iframeRef.value.contentDocument?.URL
+    openLinkToNewTab(url && url !== 'about:blank' ? url.replace(/\/$/, '') : currentUrl.value)
     handleClose()
   }
 }

@@ -5,7 +5,8 @@ import type { ItemSubItem as RecommendationItem, RecommendationResult } from '~/
 import type { List as WatchListItem, WatchListResult } from '~/models/anime/watchList'
 import api from '~/utils/api'
 import { numFormatter } from '~/utils/dataFormatter'
-import { getUserID, openLinkToNewTab } from '~/utils/main'
+import { getUserID } from '~/utils/main'
+import { openLinkToNewTab } from '~/utils/tabs'
 
 import AnimeTimeTable from './components/AnimeTimeTable.vue'
 

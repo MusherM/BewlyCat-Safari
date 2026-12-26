@@ -2,6 +2,7 @@
 // import { onKeyStroke } from '@vueuse/core'
 
 import { useDark } from '~/composables/useDark'
+import { openLinkToNewTab } from '~/utils/tabs'
 
 const props = defineProps<{
   url: string
@@ -58,7 +59,7 @@ async function openPipWindow() {
 }
 
 function handleOpenInNewTab() {
-  window.open(currentUrl.value, '_blank')
+  openLinkToNewTab(currentUrl.value)
   handleClose()
 }
 

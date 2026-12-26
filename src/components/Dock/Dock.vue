@@ -15,8 +15,9 @@ import { settings } from '~/logic'
 import type { DockItem } from '~/stores/mainStore'
 import { useMainStore } from '~/stores/mainStore'
 import { getNativeBiliAppPage } from '~/utils/bilibiliNativePages'
-import { isHomePage, openLinkToNewTab } from '~/utils/main'
+import { isHomePage } from '~/utils/main'
 import { matchesShortcutKey } from '~/utils/shortcutKeys'
+import { openLinkToNewTab } from '~/utils/tabs'
 
 import Tooltip from '../Tooltip.vue'
 import {

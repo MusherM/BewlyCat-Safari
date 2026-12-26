@@ -18,7 +18,7 @@ import { experimentalTopBarStyles } from '~/logic/storage'
 import { useTopBarStore } from '~/stores/topBarStore'
 import { isActualHomepage, isHomePage } from '~/utils/main'
 import { shouldUsePluginSearchResultsPage } from '~/utils/searchNavigation'
-import { openLinkInBackground } from '~/utils/tabs'
+import { openLinkInBackground, openLinkToNewTab } from '~/utils/tabs'
 import { createTransformer } from '~/utils/transformer'
 
 const bewlyPageByTopBarItem: Partial<Record<string, AppPage>> = {
@@ -243,7 +243,7 @@ export function useTopBarInteraction() {
       || (openMode === 'currentTabIfNotHomepage' && isHomePage())
       || (openMode === 'currentTabIfHomepage' && !isActualHomepage())
     ) {
-      window.open(pageUrl, '_blank')
+      openLinkToNewTab(pageUrl)
       return
     }
 

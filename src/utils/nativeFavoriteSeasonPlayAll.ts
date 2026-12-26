@@ -5,7 +5,7 @@
 
 import { settings } from '~/logic'
 import { resolveFavoriteSeasonPlayAllUrl } from '~/utils/favoriteSeason'
-import { openLinkToNewTab } from '~/utils/main'
+import { openLinkToNewTab } from '~/utils/tabs'
 
 const PLAY_ALL_TEXT = /播放全部/
 
